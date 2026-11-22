@@ -115,3 +115,22 @@ target_link_libraries(ll1_parser_test PRIVATE
 
 # Registrar la prueba
 add_test(NAME ll1_parser_test COMMAND ll1_parser_test)
+
+#  ANALIZADOR SEMÁNTICO Y AST ---
+add_executable(semantic_test
+    semantic_analyzer/sdt_parser.cpp
+    semantic_analyzer/semantic_analyzer.cpp
+    semantic_analyzer/semantic_test.cpp
+)
+
+target_include_directories(semantic_test PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/semantic_analyzer
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+target_link_libraries(semantic_test PRIVATE
+    minidb_core
+    GTest::gtest_main
+)
+
+gtest_discover_tests(semantic_test DISCOVERY_MODE PRE_TEST)
