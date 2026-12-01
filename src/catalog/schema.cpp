@@ -110,6 +110,12 @@ std::size_t Schema::MaxSerializedSize() const {
             case ColumnType::kVarchar:
                 total += sizeof(std::uint16_t) + column.max_length;
                 break;
+            case ColumnType::kFloat:
+                total += sizeof(float);
+                break;
+            case ColumnType::kBoolean:
+                total += sizeof(std::uint8_t);
+                break;
         }
     }
     return total;

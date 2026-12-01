@@ -46,6 +46,12 @@ enum class ColumnType : std::uint8_t {
     /// declared dimension is stored in Column::max_length, as VARCHAR stores its
     /// byte limit there.
     kVector = 3,
+    /// Trabajo Final (Fase 2): FLOAT se guarda como IEEE 754 binary32 (4 bytes, little-endian)
+    /// y viaja en memoria como la alternativa `float` de Value.
+    kFloat = 4,
+    /// Trabajo Final (Fase 2): BOOLEAN se guarda en 1 byte (0 o 1) y viaja en memoria como
+    /// std::int32_t (0 o 1); el esquema es lo que distingue un BOOLEAN de un INT.
+    kBoolean = 5,
 };
 
 /// How the distance between two vectors is measured in a nearest neighbour query.

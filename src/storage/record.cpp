@@ -30,9 +30,9 @@ void Record::Validate(const Schema& schema) const {
     for (std::size_t i = 0; i < values_.size(); ++i) {
         const Column& column = schema.GetColumn(i);
 
-        // No column type maps to a float: it only ever carries a computed
-        // distance. Rejecting it here is what keeps it out of the file.
-        if (std::holds_alternative<float>(values_[i])) {
+        // A float only has a home in a FLOAT column; anywhere else it is a
+        // computed distance and must be kept out of the file.
+        if (std::holds_alternative<float>(values_[i]) && column.type != ColumnType::kFloat) {
             throw QueryError("La columna '" + column.name +
                              "' recibió un valor de coma flotante, que no es un tipo almacenable");
         }
@@ -40,6 +40,16 @@ void Record::Validate(const Schema& schema) const {
         if (column.type == ColumnType::kInteger) {
             if (!std::holds_alternative<std::int32_t>(values_[i])) {
                 throw QueryError("La columna '" + column.name + "' es INT y recibió otro tipo");
+            }
+        } else if (column.type == ColumnType::kFloat) {
+            if (!std::holds_alternative<float>(values_[i])) {
+                throw QueryError("La columna '" + column.name + "' es FLOAT y recibió otro tipo");
+            }
+        } else if (column.type == ColumnType::kBoolean) {
+            if (!std::holds_alternative<std::int32_t>(values_[i]) ||
+                (std::get<std::int32_t>(values_[i]) != 0 && std::get<std::int32_t>(values_[i]) != 1)) {
+                throw QueryError("La columna '" + column.name +
+                                 "' es BOOLEAN y debe recibir 0 o 1");
             }
         } else if (column.type == ColumnType::kVector) {
             if (!std::holds_alternative<Vector>(values_[i])) {
@@ -84,6 +94,12 @@ std::size_t Record::SerializedSize(const Schema& schema) const {
             case ColumnType::kVarchar:
                 total += serialization::StringSize(std::get<std::string>(values_[i]));
                 break;
+            case ColumnType::kFloat:
+                total += sizeof(float);
+                break;
+            case ColumnType::kBoolean:
+                total += sizeof(std::uint8_t);
+                break;
         }
     }
     return total;
@@ -115,6 +131,16 @@ void Record::SerializeTo(const Schema& schema, std::span<std::byte> destination)
             case ColumnType::kVarchar:
                 offset += serialization::WriteString(destination, offset,
                                                     std::get<std::string>(values_[i]));
+                break;
+            case ColumnType::kFloat:
+                serialization::WriteF32(destination, offset, std::get<float>(values_[i]));
+                offset += sizeof(float);
+                break;
+            case ColumnType::kBoolean:
+                serialization::WriteU8(
+                    destination, offset,
+                    static_cast<std::uint8_t>(std::get<std::int32_t>(values_[i]) != 0 ? 1 : 0));
+                offset += sizeof(std::uint8_t);
                 break;
         }
     }
@@ -153,6 +179,21 @@ Record Record::DeserializeFrom(const Schema& schema, std::span<const std::byte> 
                 std::size_t consumed = 0;
                 values.emplace_back(serialization::ReadString(source, offset, &consumed));
                 offset += consumed;
+                break;
+            }
+            case ColumnType::kFloat:
+                values.emplace_back(serialization::ReadF32(source, offset));
+                offset += sizeof(float);
+                break;
+            case ColumnType::kBoolean: {
+                const std::uint8_t raw = serialization::ReadU8(source, offset);
+                if (raw > 1) {
+                    throw StorageError("La columna '" + column.name +
+                                       "' es BOOLEAN pero en disco hay el byte " +
+                                       std::to_string(raw));
+                }
+                values.emplace_back(static_cast<std::int32_t>(raw));
+                offset += sizeof(std::uint8_t);
                 break;
             }
         }
