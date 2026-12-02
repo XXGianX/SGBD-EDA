@@ -55,7 +55,9 @@ private:
         kColumnListTail,
         kWhereClause,
         kCondition,
-        kConditionTail,
+        kConditionTail,   // OR_TAIL: cola de disyunciones (menor precedencia)
+        kAndTerm,         // conjunción de expresiones relacionales (mayor precedencia)
+        kAndTail,
         kExpression,
         kRelOp,
         kValue

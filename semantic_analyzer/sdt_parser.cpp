@@ -3,7 +3,7 @@
 #include <stack>
 
 namespace minidb::semantic {
-// Construccion del AST - lee tokens
+
 SDTParser::SDTParser() {
     InitNames();
     BuildParseTable();
@@ -30,6 +30,8 @@ void SDTParser::InitNames() {
         {NonTerminal::kWhereClause, "WHERE_CLAUSE"},
         {NonTerminal::kCondition, "CONDITION"},
         {NonTerminal::kConditionTail, "CONDITION_TAIL"},
+        {NonTerminal::kAndTerm, "AND_TERM"},
+        {NonTerminal::kAndTail, "AND_TAIL"},
         {NonTerminal::kExpression, "EXPRESSION"},
         {NonTerminal::kRelOp, "REL_OP"},
         {NonTerminal::kValue, "VALUE"}
@@ -90,31 +92,43 @@ void SDTParser::BuildParseTable() {
         A(Action::kPushNullWhere)
     };
 
-    // CONDITION -> EXPRESSION CONDITION_TAIL
+    // Gramática con precedencia (AND liga más fuerte que OR), igual que en SQL estándar:
+    //   CONDITION      -> AND_TERM CONDITION_TAIL
+    //   CONDITION_TAIL -> OR @PushOp AND_TERM @FoldLogicExpr CONDITION_TAIL | eps
+    //   AND_TERM       -> EXPRESSION AND_TAIL
+    //   AND_TAIL       -> AND @PushOp EXPRESSION @FoldLogicExpr AND_TAIL | eps
+    // La versión anterior plegaba AND y OR con la misma precedencia, de modo que
+    // `a OR b AND c` se evaluaba como `(a OR b) AND c`.
     parse_table_[NonTerminal::kCondition][Terminal::kIdentifier] = {
-        NT(NonTerminal::kExpression),
+        NT(NonTerminal::kAndTerm),
         NT(NonTerminal::kConditionTail)
     };
 
-    // CONDITION_TAIL -> AND @PushOp EXPRESSION @FoldLogicExpr CONDITION_TAIL
-    parse_table_[NonTerminal::kConditionTail][Terminal::kAnd] = {
-        T(Terminal::kAnd),
-        A(Action::kPushOp),
-        NT(NonTerminal::kExpression),
-        A(Action::kFoldLogicExpr),
-        NT(NonTerminal::kConditionTail)
-    };
-    // CONDITION_TAIL -> OR @PushOp EXPRESSION @FoldLogicExpr CONDITION_TAIL
     parse_table_[NonTerminal::kConditionTail][Terminal::kOr] = {
         T(Terminal::kOr),
         A(Action::kPushOp),
-        NT(NonTerminal::kExpression),
+        NT(NonTerminal::kAndTerm),
         A(Action::kFoldLogicExpr),
         NT(NonTerminal::kConditionTail)
     };
     parse_table_[NonTerminal::kConditionTail][Terminal::kSemicolon] = {
         T(Terminal::kEpsilon)
     };
+
+    parse_table_[NonTerminal::kAndTerm][Terminal::kIdentifier] = {
+        NT(NonTerminal::kExpression),
+        NT(NonTerminal::kAndTail)
+    };
+
+    parse_table_[NonTerminal::kAndTail][Terminal::kAnd] = {
+        T(Terminal::kAnd),
+        A(Action::kPushOp),
+        NT(NonTerminal::kExpression),
+        A(Action::kFoldLogicExpr),
+        NT(NonTerminal::kAndTail)
+    };
+    parse_table_[NonTerminal::kAndTail][Terminal::kOr] = {T(Terminal::kEpsilon)};
+    parse_table_[NonTerminal::kAndTail][Terminal::kSemicolon] = {T(Terminal::kEpsilon)};
 
     // EXPRESSION -> ID @PushColExpr REL_OP @PushOp VALUE @BuildRelExpr
     parse_table_[NonTerminal::kExpression][Terminal::kIdentifier] = {
