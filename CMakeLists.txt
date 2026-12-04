@@ -134,3 +134,56 @@ target_link_libraries(semantic_test PRIVATE
 )
 
 gtest_discover_tests(semantic_test DISCOVERY_MODE PRE_TEST)
+
+
+# =====================================================================================
+# TRABAJO FINAL - Motor de ejecución en disco + servidor TCP concurrente
+# =====================================================================================
+find_package(Threads REQUIRED)
+
+# Compilador de consultas (Lexer + Parser LL(1)/SDT + Analizador semántico) como biblioteca.
+add_library(minidb_compiler
+    semantic_analyzer/sdt_parser.cpp
+    semantic_analyzer/semantic_analyzer.cpp)
+target_include_directories(minidb_compiler PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(minidb_compiler PUBLIC minidb_core)
+
+# /execution_engine: StorageEngine/TableScanner, ExpressionEvaluator, QueryExecutor, pipeline.
+add_library(minidb_exec
+    execution_engine/storage_engine.cpp
+    execution_engine/expression_evaluator.cpp
+    execution_engine/query_executor.cpp
+    execution_engine/query_pipeline.cpp)
+target_link_libraries(minidb_exec PUBLIC minidb_compiler Threads::Threads)
+
+# /network: protocolo de tramas, TcpServer (hilo por cliente) y TcpClient.
+add_library(minidb_net
+    network/protocol.cpp
+    network/tcp_server.cpp
+    network/tcp_client.cpp)
+target_link_libraries(minidb_net PUBLIC minidb_exec Threads::Threads)
+
+# Generador del dataset (3 tablas, >= 1000 registros) y utilidades de prueba.
+add_library(minidb_sample_data tools/sample_data.cpp)
+target_link_libraries(minidb_sample_data PUBLIC minidb_exec)
+
+add_executable(db_server network/db_server_main.cpp)
+target_link_libraries(db_server PRIVATE minidb_net)
+
+add_executable(db_client network/db_client_main.cpp)
+target_link_libraries(db_client PRIVATE minidb_net)
+
+add_executable(db_populate tools/db_populate_main.cpp)
+target_link_libraries(db_populate PRIVATE minidb_sample_data)
+
+if(MINIDB_BUILD_TESTS)
+    foreach(test_source tests/execution_engine_test.cpp tests/network_test.cpp)
+        get_filename_component(test_name ${test_source} NAME_WE)
+        add_executable(${test_name} ${test_source})
+        target_include_directories(${test_name} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/tests)
+        target_link_libraries(${test_name} PRIVATE minidb_net minidb_sample_data GTest::gtest_main)
+        gtest_discover_tests(${test_name} DISCOVERY_MODE PRE_TEST)
+    endforeach()
+endif()

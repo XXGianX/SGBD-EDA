@@ -3,3 +3,7 @@ build/
 *.db
 .vscode/
 .idea/
+
+data/
+server.log
+build-*/
