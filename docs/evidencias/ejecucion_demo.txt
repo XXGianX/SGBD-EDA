@@ -1,0 +1,129 @@
+-- Configuring done (0.0s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/claude/work/build
+ninja: no work to do.
+  data/usuarios.db  2000 registros
+  data/productos.db  1500 registros
+  data/pedidos.db  5000 registros
+CSV de referencia en data/csv/
+
+---- Demostración con db_client ----
+minidb> SELECT id, nombre, edad FROM usuarios WHERE edad > 68 AND activo = true;
++------+---------------+------+
+| id   | nombre        | edad |
++------+---------------+------+
+| 20   | Andrés Flores | 69   |
+| 24   | Hugo Peralta  | 70   |
+| 42   | Hugo Ñahui    | 70   |
+| 49   | Andrés Quispe | 70   |
+| 86   | Lucía Condori | 69   |
+| 106  | María Quispe  | 69   |
+| 157  | María Mamani  | 69   |
+| 217  | Lucía Ñahui   | 70   |
+| 286  | Sofía Condori | 69   |
+| 310  | Luis Mamani   | 69   |
+| 377  | Andrés Ñahui  | 70   |
+| 490  | María Ñahui   | 69   |
+| 620  | María Mamani  | 70   |
+| 628  | Pedro Núñez   | 70   |
+| 659  | Carmen Mamani | 69   |
+| 710  | Rosa Huamán   | 70   |
+| 720  | Sofía Huamán  | 69   |
+| 735  | Hugo Condori  | 70   |
+| 761  | Carmen Núñez  | 69   |
+| 775  | Rosa Mamani   | 69   |
+| 796  | Lucía Ñahui   | 69   |
+| 884  | Lucía Flores  | 69   |
+| 965  | Lucía Núñez   | 70   |
+| 985  | Carmen Ñahui  | 70   |
+| 1033 | Sofía Flores  | 70   |
+| 1220 | Iván Cáceres  | 69   |
+| 1226 | Sofía Quispe  | 69   |
+| 1227 | Pedro Vargas  | 69   |
+| 1293 | José Quispe   | 70   |
+| 1310 | Luis Vargas   | 70   |
+| 1313 | Sofía Flores  | 70   |
+| 1324 | María Vargas  | 70   |
+| 1333 | Sofía Núñez   | 70   |
+| 1345 | Iván Núñez    | 70   |
+| 1438 | José Quispe   | 69   |
+| 1450 | José Quispe   | 70   |
+| 1555 | Ana Ñahui     | 70   |
+| 1597 | José Cáceres  | 69   |
+| 1645 | Ana Quispe    | 70   |
+| 1646 | Ana Quispe    | 69   |
+| 1652 | María Mamani  | 70   |
+| 1691 | José Cáceres  | 70   |
+| 1746 | Andrés Ñahui  | 69   |
+| 1748 | Luis Núñez    | 70   |
+| 1775 | Carmen Huamán | 70   |
+| 1810 | Pedro Condori | 69   |
+| 1814 | Pedro Mamani  | 69   |
+| 1817 | Hugo Ñahui    | 69   |
+| 1823 | María Flores  | 70   |
+| 1842 | María Vargas  | 70   |
+| 1903 | Hugo Núñez    | 69   |
+| 1950 | Luis Peralta  | 70   |
+| 1954 | Ana Huamán    | 69   |
++------+---------------+------+
+53 filas recuperadas | servidor: 0.922 ms | respuesta total: 1.127 ms | SeqScan | 2000 tuplas leídas
+minidb> SELECT * FROM productos WHERE id = 42;
++----+-----------------+--------+-------+
+| id | titulo          | precio | stock |
++----+-----------------+--------+-------+
+| 42 | Mouse modelo 42 | 236.81 | 47    |
++----+-----------------+--------+-------+
+1 fila recuperada | servidor: 0.121 ms | respuesta total: 0.197 ms | índice B+ | 1 tuplas leídas
+minidb> SELECT * FROM usuarios WHERE edad > 500;
++----+--------+------+--------+
+| id | nombre | edad | activo |
++----+--------+------+--------+
++----+--------+------+--------+
+0 filas recuperadas | servidor: 0.654 ms | respuesta total: 0.734 ms | SeqScan | 2000 tuplas leídas
+minidb> SELECT * FROM fantasmas;
+ERROR [SEMANTICO]
+  Error semántico [TABLA_INEXISTENTE] en 1:15 ('fantasmas'): La tabla 'fantasmas' no existe en el catálogo del sistema.
+
+---- Batería de concurrencia ----
+== 1-3. Proyección, filtros simples/compuestos y consultas sin coincidencias (1 cliente)
+  [PASS] SELECT * (usuarios)
+  [PASS] SELECT * (productos)
+  [PASS] SELECT * (pedidos)
+  [PASS] proyección parcial
+  [PASS] INT >
+  [PASS] INT <=
+  [PASS] INT <>
+  [PASS] VARCHAR =
+  [PASS] BOOLEAN =
+  [PASS] FLOAT >
+  [PASS] FLOAT <= (promoción INT)
+  [PASS] AND
+  [PASS] OR
+  [PASS] AND/OR precedencia
+  [PASS] tres tipos mezclados
+  [PASS] índice B+ (id =)
+  [PASS] FK sin índice
+  [PASS] sin coincidencias INT
+  [PASS] sin coincidencias VARCHAR
+  [PASS] sin coincidencias FLOAT
+  [PASS] sin coincidencias con índice
+  [PASS] la conexión sigue viva tras 0 filas
+
+== 4. 6 clientes simultáneos consultando las MISMAS tablas (sin mezcla de tramas)
+  [PASS] 6 clientes x 34 consultas, todos los resultados exactos
+     tiempo total 0.66s, por cliente: 0.60s, 0.62s, 0.62s, 0.64s, 0.65s, 0.66s
+
+== 5. Aislamiento de errores y desconexiones abruptas
+  [PASS] error léxico -> ERROR LEXICO
+  [PASS] error léxico (cadena sin cerrar) -> ERROR LEXICO
+  [PASS] error sintáctico -> ERROR SINTACTICO
+  [PASS] error sintáctico (falta ;) -> ERROR SINTACTICO
+  [PASS] error semántico: tabla -> ERROR SEMANTICO
+  [PASS] error semántico: columna -> ERROR SEMANTICO
+  [PASS] error semántico: tipos -> ERROR SEMANTICO
+  [PASS] la sesión que cometió errores sigue funcionando
+  [PASS] db_client terminado con Ctrl+C (SIGINT) y SIGKILL a mitad de consulta
+  [PASS] los clientes normales no vieron ningún error durante el caos
+  [PASS] el servidor sigue atendiendo tras las desconexiones
+
+RESUMEN: 34/34 verificaciones correctas
