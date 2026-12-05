@@ -1,7 +1,7 @@
 ---
 title: "Motor de Ejecución SQL en Disco y Servidor Concurrente"
 subtitle: "Trabajo Final — Estructuras de Datos Avanzadas — Integración Fase 1 y Fase 2"
-author: "Integrantes: _(completar nombres del grupo)_ — UNSA, Escuela Profesional de Ciencias de la Computación"
+author: "Integrantes: _Jesús Gustavo Pérez Villasante, Stephano Gian Pierre Delgado Chavez_ — UNSA, Escuela Profesional de Ciencias de la Computación"
 date: "Diciembre 2026"
 lang: es
 geometry: margin=2.3cm
