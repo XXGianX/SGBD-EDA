@@ -3,7 +3,7 @@
 #include <stack>
 
 namespace minidb::semantic {
-
+// Construccion del AST - lee tokens
 SDTParser::SDTParser() {
     InitNames();
     BuildParseTable();

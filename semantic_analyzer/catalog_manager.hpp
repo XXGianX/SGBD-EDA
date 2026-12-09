@@ -8,7 +8,7 @@
 #include <vector>
 
 namespace minidb::semantic {
-
+// Definicion de Atributos semanticos
 enum class DataType {
     kInt,
     kFloat,
@@ -39,6 +39,7 @@ struct ColumnMeta {
     bool nullable = true;
 };
 
+// Estructura del catalogo
 struct TableMeta {
     std::string name;
     std::string storage_id;

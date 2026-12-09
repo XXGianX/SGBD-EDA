@@ -48,7 +48,7 @@ bool ClassifyNumber(std::string_view text, bool& valid) {
     return true;
 }
 
-}  // namespace
+}  
 
 std::string_view TokenTypeName(TokenType type) {
     switch (type) {
@@ -87,7 +87,7 @@ std::string_view LexErrorKindName(LexErrorKind kind) {
     return "UNKNOWN";
 }
 
-// --- Lexer ------------------------------------------------------------------
+// Lexer
 
 char Lexer::Peek(std::size_t offset) const {
     return pos_ + offset < source_.size() ? source_[pos_ + offset] : '\0';

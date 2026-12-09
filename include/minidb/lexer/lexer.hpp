@@ -8,15 +8,11 @@
 
 namespace minidb::lexer {
 
-/// Analizador léxico del subconjunto SQL. No ejecuta nada ni consulta el
-/// catálogo: solo convierte texto en tokens. No depende de storage/, buffer/ ni
-/// index/, así que el parser puede consumirlo de forma independiente.
 class Lexer {
 public:
     explicit Lexer(std::string_view source) : source_(source) {}
 
     /// Recorre toda la entrada. Ante un error léxico lo registra y continúa
-    /// después de la secuencia ofensiva, para informar todos los errores de una vez.
     [[nodiscard]] LexResult Tokenize();
 
 private:
@@ -49,7 +45,7 @@ private:
 /// Atajo: `Tokenize(sql)` equivale a `Lexer(sql).Tokenize()`.
 [[nodiscard]] LexResult Tokenize(std::string_view source);
 
-// --- Interfaz de salida -----------------------------------------------------
+///salida
 
 [[nodiscard]] std::string FormatToken(const Token& token);
 [[nodiscard]] std::string FormatError(const LexError& error);
@@ -57,4 +53,4 @@ private:
 /// Imprime una tabla `TIPO  LEXEMA  línea:columna` seguida de los errores.
 void PrintResult(std::ostream& out, const LexResult& result);
 
-}  // namespace minidb::lexer
+}  

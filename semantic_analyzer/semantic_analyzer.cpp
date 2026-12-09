@@ -13,7 +13,7 @@ void SemanticAnalyzer::ReportError(std::string type,
     errors_.push_back(
         SemanticError{std::move(type), std::move(lexeme), std::move(msg), line, col});
 }
-
+// resolucion de alcance 
 SemanticResult SemanticAnalyzer::Analyze(SelectStmtNode& stmt) {
     errors_.clear();
 

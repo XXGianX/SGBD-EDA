@@ -11,7 +11,7 @@
 #include "catalog_manager.hpp"
 
 namespace minidb::semantic {
-
+// Arquitectura de clases del AST
 class ASTNode {
 public:
     std::size_t line = 1;
@@ -116,6 +116,7 @@ public:
     std::unique_ptr<ExprNode> where_clause;
 
     SelectStmtNode(std::size_t l, std::size_t c) : ASTNode(l, c) {}
+    
 
     void Print(std::ostream& out, int indent = 0) const override {
         out << Pad(indent) << "SelectStmtNode (" << line << ":" << column << ")\n";
